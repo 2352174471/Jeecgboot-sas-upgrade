@@ -11,7 +11,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
  * @date 2024/1/10 17:03
  */
 @Slf4j
-public class SecureUtil {
+public class ContextSecureUtil {
 
     /**
      * 通过当前认证信息获取用户信息

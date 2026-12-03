@@ -1,5 +1,5 @@
-CREATE database if NOT EXISTS `jeecg-boot` default character set utf8mb4 collate utf8mb4_unicode_ci;
-USE `jeecg-boot`;
+CREATE database if NOT EXISTS `jeecgboot-sas-upgrade` default character set utf8mb4 collate utf8mb4_unicode_ci;
+USE `jeecgboot-sas-upgrade`;
 
 /*
  Navicat Premium Data Transfer

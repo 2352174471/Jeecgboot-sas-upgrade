@@ -1,6 +1,7 @@
 package org.jeecg.config.security;
 
 import org.jeecg.common.system.util.JwtUtil;
+import org.jeecg.config.security.utils.ContextSecureUtil;
 import org.springframework.lang.Nullable;
 import org.springframework.security.oauth2.core.ClaimAccessor;
 import org.springframework.security.oauth2.core.OAuth2AccessToken;
@@ -47,7 +48,6 @@ public class JeecgOAuth2AccessTokenGenerator implements OAuth2TokenGenerator<OAu
         if (!OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
             return null;
         }
-
         String issuer = null;
         if (context.getAuthorizationServerContext() != null) {
             issuer = context.getAuthorizationServerContext().getIssuer();
