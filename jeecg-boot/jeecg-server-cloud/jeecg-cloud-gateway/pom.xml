@@ -59,7 +59,11 @@
             <artifactId>sentinel-web-servlet</artifactId>
         </dependency>-->
 
-
+        <dependency>
+            <groupId>cn.hutool</groupId>
+            <artifactId>hutool-all</artifactId>
+            <version>5.8.38</version>
+        </dependency>
         <!--健康监控-->
         <dependency>
             <groupId>org.springframework.boot</groupId>

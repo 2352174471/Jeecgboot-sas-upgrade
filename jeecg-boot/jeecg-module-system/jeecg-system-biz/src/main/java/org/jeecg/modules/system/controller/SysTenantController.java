@@ -20,6 +20,7 @@ import org.jeecg.common.util.PasswordUtil;
 import org.jeecg.common.util.TokenUtils;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.config.mybatis.MybatisPlusSaasConfig;
+import org.jeecg.config.security.JeecgPermissionService;
 import org.jeecg.config.security.utils.ContextSecureUtil;
 import org.jeecg.config.sign.annotation.SignatureCheck;
 import org.jeecg.modules.base.service.BaseCommonService;
@@ -61,6 +62,9 @@ public class SysTenantController {
     
     @Autowired
     private ISysTenantPackService sysTenantPackService;
+
+    @Autowired
+    private JeecgPermissionService jeecgPermissionService;
     
     @Autowired
     private BaseCommonService baseCommonService;
@@ -349,6 +353,7 @@ public class SysTenantController {
     @PreAuthorize("@jps.requiresPermissions('system:tenant:add:pack')")
     public Result<String> addPackPermission(@RequestBody SysTenantPack sysTenantPack) {
         sysTenantPackService.addPackPermission(sysTenantPack);
+        jeecgPermissionService.clearCache();
         return Result.ok("创建租户产品包成功");
     }
 
@@ -362,6 +367,7 @@ public class SysTenantController {
     @PreAuthorize("@jps.requiresPermissions('system:tenant:edit:pack')")
     public Result<String> editPackPermission(@RequestBody SysTenantPack sysTenantPack) {
         sysTenantPackService.editPackPermission(sysTenantPack);
+        jeecgPermissionService.clearCache();
         return Result.ok("修改租户产品包成功");
     }
 
@@ -375,6 +381,7 @@ public class SysTenantController {
     @PreAuthorize("@jps.requiresPermissions('system:tenant:delete:pack')")
     public Result<String> deleteTenantPack(@RequestParam(value = "ids") String ids) {
         sysTenantPackService.deleteTenantPack(ids);
+        jeecgPermissionService.clearCache();
         return Result.ok("删除租户产品包成功");
     }
     
@@ -468,6 +475,7 @@ public class SysTenantController {
             }
         }
         sysTenantService.leaveTenant(userIds,tenantId);
+        jeecgPermissionService.clearCache();
         return Result.ok("请离成功");
     }
 
@@ -664,6 +672,7 @@ public class SysTenantController {
     public Result<String> cancelApplyTenant(@RequestParam("tenantId") String tenantId){
         LoginUser sysUser = ContextSecureUtil.currentUser();
         sysTenantService.leaveTenant(sysUser.getId(),tenantId);
+        jeecgPermissionService.clearCache();
         return Result.ok("取消申请成功");
     }
 
@@ -716,6 +725,7 @@ public class SysTenantController {
         }
         //退出登录
         sysTenantService.exitUserTenant(sysUser.getId(),sysUser.getUsername(),String.valueOf(sysTenant.getId()));
+        jeecgPermissionService.clearCache();
         return Result.ok("退出租户成功");
     }
 
@@ -777,6 +787,7 @@ public class SysTenantController {
     @PostMapping("/addTenantPackUser")
     public Result<?> addTenantPackUser(@RequestBody SysTenantPackUser sysTenantPackUser){
         sysTenantService.addBatchTenantPackUser(sysTenantPackUser);
+        jeecgPermissionService.clearCache();
         return Result.ok("操作成功！");
     }
 
@@ -788,6 +799,7 @@ public class SysTenantController {
     @PutMapping("/deleteTenantPackUser")
     public Result<?> deleteTenantPackUser(@RequestBody SysTenantPackUser sysTenantPackUser){
         sysTenantService.deleteTenantPackUser(sysTenantPackUser);
+        jeecgPermissionService.clearCache();
         return Result.ok("操作成功！");
     }
 
@@ -839,6 +851,7 @@ public class SysTenantController {
     @PutMapping("/passApply")
     public Result<?> passApply(@RequestBody SysTenantPackUser sysTenantPackUser){
         sysTenantService.passApply(sysTenantPackUser);
+        jeecgPermissionService.clearCache();
         return Result.ok("操作成功！");
     }
 
@@ -850,6 +863,7 @@ public class SysTenantController {
     @PutMapping("/deleteApply")
     public Result<?> deleteApply(@RequestBody SysTenantPackUser sysTenantPackUser){
         sysTenantService.deleteApply(sysTenantPackUser);
+        jeecgPermissionService.clearCache();
         return Result.ok("");
     }
 
@@ -1022,6 +1036,7 @@ public class SysTenantController {
     public Result<String> deleteUser(@RequestBody SysUser sysUser,HttpServletRequest request){
         Integer tenantId = oConvertUtils.getInteger(TokenUtils.getTenantIdByRequest(request), null);
         sysTenantService.deleteUser(sysUser, tenantId);
+        jeecgPermissionService.clearCache();
         return Result.ok("删除用户成功");
     }
 
