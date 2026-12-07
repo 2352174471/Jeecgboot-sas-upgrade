@@ -14,11 +14,11 @@
     
     <modules>
         <!-- 微服务所需要的中间件 -->
-        <module>jeecg-cloud-sentinel</module>
-        <module>jeecg-cloud-monitor</module>
-        <module>jeecg-cloud-xxljob</module>
+<!--        <module>jeecg-cloud-sentinel</module>-->
+<!--        <module>jeecg-cloud-monitor</module>-->
+<!--        <module>jeecg-cloud-xxljob</module>-->
         <!-- 微服务测试示例-->
-        <module>jeecg-cloud-test</module>
+<!--        <module>jeecg-cloud-test</module>-->
     </modules>
 
 
