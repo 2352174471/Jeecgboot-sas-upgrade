@@ -444,7 +444,7 @@
         expandedRowKeys: [],
 <#assign urlPrefix="/${entityPackagePath}/${entityName?uncap_first}">
         url: {
-          list: '${urlPrefix}/list',
+          list: '${urlPrefix}/page',
           delete: '${urlPrefix}/delete',
           deleteBatch: '${urlPrefix}/deleteBatch',
           exportXlsUrl: '${urlPrefix}/exportXls',

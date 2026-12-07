@@ -4,7 +4,8 @@ import { useMessage } from "/@/hooks/web/useMessage";
 const { createConfirm } = useMessage();
 
 enum Api {
-  list = '/${entityPackagePath}/${entityName?uncap_first}/rootList',
+  page = '/${entityPackagePath}/${entityName?uncap_first}/page',
+  list = '/${entityPackagePath}/${entityName?uncap_first}/list',
   save='/${entityPackagePath}/${entityName?uncap_first}/add',
   edit='/${entityPackagePath}/${entityName?uncap_first}/edit',
   delete${entityName} = '/${entityPackagePath}/${entityName?uncap_first}/delete',
@@ -31,6 +32,8 @@ export const getImportUrl = Api.importExcel;
  * 列表接口
  * @param params
  */
+export const page = (params) => defHttp.get({ url: Api.page, params });
+
 export const list = (params) => defHttp.get({ url: Api.list, params });
 
 /**

@@ -137,7 +137,7 @@
    //注册table数据
   const { prefixCls,tableContext,onExportXls,onImportXls } = useListPage({
     tableProps:{
-         api: list,
+         api: page,
          title: '${tableVo.ftlDescription}',
          columns,
          canResize:true,

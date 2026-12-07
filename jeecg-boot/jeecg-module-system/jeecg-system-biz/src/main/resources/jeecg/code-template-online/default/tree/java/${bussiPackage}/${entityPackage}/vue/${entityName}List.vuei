@@ -299,7 +299,7 @@
           }
         ],
         url: {
-          list: "/${entityPackagePath}/${entityName?uncap_first}/rootList",
+          list: "/${entityPackagePath}/${entityName?uncap_first}/page",
           childList: "/${entityPackagePath}/${entityName?uncap_first}/childList",
           getChildListBatch: "/${entityPackagePath}/${entityName?uncap_first}/getChildListBatch",
           delete: "/${entityPackagePath}/${entityName?uncap_first}/delete",

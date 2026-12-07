@@ -52,7 +52,7 @@ defineOptions({
   }
 })
 //分页加载配置
-let { toast, router, paging, dataList, queryList } = usePageList('/${entityPackagePath}/${entityName?uncap_first}/list');
+let { toast, router, paging, dataList, queryList } = usePageList('/${entityPackagePath}/${entityName?uncap_first}/page');
 
 //样式
 const getBoxStyle = computed(() => {

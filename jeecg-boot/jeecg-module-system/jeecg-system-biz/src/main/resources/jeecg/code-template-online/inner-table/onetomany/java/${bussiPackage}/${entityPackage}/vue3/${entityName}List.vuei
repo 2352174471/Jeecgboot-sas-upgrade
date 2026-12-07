@@ -156,7 +156,7 @@
   const { prefixCls,tableContext,onExportXls,onImportXls } = useListPage({
       tableProps:{
            title: '${tableVo.ftlDescription}',
-           api: list,
+           api: page,
            columns,
            canResize:true,
            formConfig: {

@@ -89,7 +89,7 @@ public class ${entityName}Controller {
 	 */
 	//@AutoLog(value = "${tableVo.ftlDescription}-分页列表查询")
 	@Operation(summary="${tableVo.ftlDescription}-分页列表查询")
-	@GetMapping(value = "/list")
+	@GetMapping(value = "/page")
 	public Result<IPage<${entityName}>> queryPageList(${entityName} ${entityName?uncap_first},
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
@@ -102,19 +102,7 @@ public class ${entityName}Controller {
     </#if>
     </#list>
    </#if>
-   <#if has_multi_query_field>
-       // 自定义查询规则
-       Map<String, QueryRuleEnum> customeRuleMap = new HashMap<>();
-       // 自定义多选的查询规则为：LIKE_WITH_OR
-   <#list originalColumns as po>
-       <#if po.isQuery=='Y' && (po.classType=='list' || po.classType=='list_multi' || po.classType=='radio' || po.classType=='checkbox')>
-       customeRuleMap.put("${po.fieldName}", QueryRuleEnum.LIKE_WITH_OR);
-       </#if>
-   </#list>
-        QueryWrapper<${entityName}> queryWrapper = QueryGenerator.initQueryWrapper(${entityName?uncap_first}, req.getParameterMap(),customeRuleMap);
-   <#else>
-        QueryWrapper<${entityName}> queryWrapper = QueryGenerator.initQueryWrapper(${entityName?uncap_first}, req.getParameterMap());
-   </#if>
+		QueryWrapper<${entityName}> queryWrapper = buildQueryWrapper(${entityName?uncap_first}, req);
 		Page<${entityName}> page = new Page<${entityName}>(pageNo, pageSize);
 		IPage<${entityName}> pageList = ${entityName?uncap_first}Service.page(page, queryWrapper);
    <#if enhanceJavaList?size gt 0>
@@ -126,6 +114,28 @@ public class ${entityName}Controller {
      </#list>
    </#if>
 		return Result.OK(pageList);
+	}
+
+	@Operation(summary="${tableVo.ftlDescription}-列表查询")
+	@GetMapping(value = "/list")
+	public Result<List<${entityName}>> queryList(${entityName} ${entityName?uncap_first}, HttpServletRequest req) {
+		return Result.OK(${entityName?uncap_first}Service.list(buildQueryWrapper(${entityName?uncap_first}, req)));
+	}
+
+	private QueryWrapper<${entityName}> buildQueryWrapper(${entityName} ${entityName?uncap_first}, HttpServletRequest req) {
+   <#if has_multi_query_field>
+       // 自定义查询规则
+       Map<String, QueryRuleEnum> customeRuleMap = new HashMap<>();
+       // 自定义多选的查询规则为：LIKE_WITH_OR
+   <#list originalColumns as po>
+       <#if po.isQuery=='Y' && (po.classType=='list' || po.classType=='list_multi' || po.classType=='radio' || po.classType=='checkbox')>
+       customeRuleMap.put("${po.fieldName}", QueryRuleEnum.LIKE_WITH_OR);
+       </#if>
+   </#list>
+		return QueryGenerator.initQueryWrapper(${entityName?uncap_first}, req.getParameterMap(),customeRuleMap);
+   <#else>
+		return QueryGenerator.initQueryWrapper(${entityName?uncap_first}, req.getParameterMap());
+   </#if>
 	}
 	
 	/**

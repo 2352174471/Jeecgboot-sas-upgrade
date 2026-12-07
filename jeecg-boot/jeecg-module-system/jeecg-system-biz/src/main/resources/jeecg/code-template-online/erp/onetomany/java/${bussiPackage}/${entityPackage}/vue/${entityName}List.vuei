@@ -310,7 +310,7 @@
           }
         ],
         url: {
-          list: "/${entityPackagePath}/${entityName?uncap_first}/list",
+          list: "/${entityPackagePath}/${entityName?uncap_first}/page",
           delete: "/${entityPackagePath}/${entityName?uncap_first}/delete",
           deleteBatch: "/${entityPackagePath}/${entityName?uncap_first}/deleteBatch",
           exportXlsUrl: "/${entityPackagePath}/${entityName?uncap_first}/exportXls",

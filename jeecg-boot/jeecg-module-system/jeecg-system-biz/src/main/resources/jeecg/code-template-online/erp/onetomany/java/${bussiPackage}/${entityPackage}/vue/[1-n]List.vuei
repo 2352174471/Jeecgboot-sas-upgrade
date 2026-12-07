@@ -287,7 +287,7 @@
           }
         ],
         url: {
-          list: "/${entityPackagePath}/${entityName?uncap_first}/list${sub.entityName}ByMainId",
+          list: "/${entityPackagePath}/${entityName?uncap_first}/page${sub.entityName}ByMainId",
           delete: "/${entityPackagePath}/${entityName?uncap_first}/delete${sub.entityName}",
           deleteBatch: "/${entityPackagePath}/${entityName?uncap_first}/deleteBatch${sub.entityName}",
           exportXlsUrl: "/${entityPackagePath}/${entityName?uncap_first}/export${sub.entityName}",

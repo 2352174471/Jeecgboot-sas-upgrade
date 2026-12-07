@@ -73,7 +73,7 @@ public class ${entityName}Controller extends JeecgController<${entityName}, I${e
 	 */
 	//@AutoLog(value = "${tableVo.ftlDescription}-分页列表查询")
 	@Operation(summary="${tableVo.ftlDescription}-分页列表查询")
-	@GetMapping(value = "/rootList")
+	@GetMapping({"/page", "/rootList"})
 	public Result<IPage<${entityName}>> queryPageList(${entityName} ${entityName?uncap_first},
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
@@ -114,6 +114,16 @@ public class ${entityName}Controller extends JeecgController<${entityName}, I${e
         </#if>
             return Result.OK(pageList);
         }
+	}
+
+	@Operation(summary="${tableVo.ftlDescription}-列表查询")
+	@GetMapping(value = "/list")
+	public Result<List<${entityName}>> queryList(${entityName} ${entityName?uncap_first}, HttpServletRequest req) {
+		return Result.OK(${entityName?uncap_first}Service.list(buildQueryWrapper(${entityName?uncap_first}, req)));
+	}
+
+	private QueryWrapper<${entityName}> buildQueryWrapper(${entityName} ${entityName?uncap_first}, HttpServletRequest req) {
+		return QueryGenerator.initQueryWrapper(${entityName?uncap_first}, req.getParameterMap());
 	}
 
 	 /**
