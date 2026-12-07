@@ -2,10 +2,16 @@ package org.jeecg.common.util;
 
 import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.util.Timeout;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.*;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.StringHttpMessageConverter;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.web.client.RestTemplate;
 
 import java.nio.charset.StandardCharsets;
@@ -58,15 +64,35 @@ public class RestUtil {
     static {
         // 解决[issues/8859]online表单java增强失效------------
         // 使用 Apache HttpClient 避免 JDK HttpURLConnection 的 too many bytes written 问题
-        HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(30000);
-        requestFactory.setReadTimeout(30000);
+        HttpComponentsClientHttpRequestFactory requestFactory = requestFactory(30000);
         RT = new RestTemplate(requestFactory);
+        retainJackson2Converter(RT);
         // 解决乱码问题（替换 StringHttpMessageConverter 为 UTF-8）
         for (int i = 0; i < RT.getMessageConverters().size(); i++) {
             if (RT.getMessageConverters().get(i) instanceof StringHttpMessageConverter) {
                 RT.getMessageConverters().set(i, new StringHttpMessageConverter(StandardCharsets.UTF_8));
                 break;
+            }
+        }
+    }
+
+    private static HttpComponentsClientHttpRequestFactory requestFactory(int timeoutMillis) {
+        RequestConfig requestConfig = RequestConfig.custom()
+                .setConnectTimeout(Timeout.ofMilliseconds(timeoutMillis))
+                .build();
+        var httpClient = HttpClients.custom().useSystemProperties().setDefaultRequestConfig(requestConfig).build();
+        HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(httpClient);
+        factory.setReadTimeout(timeoutMillis);
+        return factory;
+    }
+
+    private static void retainJackson2Converter(RestTemplate restTemplate) {
+        var converters = restTemplate.getMessageConverters();
+        for (int i = 0; i < converters.size(); i++) {
+            HttpMessageConverter<?> converter = converters.get(i);
+            if (converter instanceof JacksonJsonHttpMessageConverter) {
+                converters.set(i, new MappingJackson2HttpMessageConverter());
+                return;
             }
         }
     }
@@ -268,10 +294,9 @@ public class RestUtil {
         RestTemplate restTemplate = RT;
         if (timeout > 0) {
             // 代码逻辑说明: [issues/8859]online表单java增强失效------------
-            HttpComponentsClientHttpRequestFactory requestFactory = new HttpComponentsClientHttpRequestFactory();
-            requestFactory.setConnectTimeout(timeout);
-            requestFactory.setReadTimeout(timeout);
+            HttpComponentsClientHttpRequestFactory requestFactory = requestFactory(timeout);
             restTemplate = new RestTemplate(requestFactory);
+            retainJackson2Converter(restTemplate);
             // 解决乱码问题（替换 StringHttpMessageConverter 为 UTF-8）
             for (int i = 0; i < restTemplate.getMessageConverters().size(); i++) {
                 if (restTemplate.getMessageConverters().get(i) instanceof StringHttpMessageConverter) {
@@ -297,7 +322,7 @@ public class RestUtil {
         }
 
         // Content-Length 强制设置（解决可能出现的截断问题）
-        if (StringUtils.isNotEmpty(body) && !headers.containsKey(HttpHeaders.CONTENT_LENGTH)) {
+        if (StringUtils.isNotEmpty(body) && !headers.containsHeader(HttpHeaders.CONTENT_LENGTH)) {
             int contentLength = body.getBytes(StandardCharsets.UTF_8).length;
             String current = headers.getFirst(HttpHeaders.CONTENT_LENGTH);
             if (current == null || !current.equals(String.valueOf(contentLength))) {
@@ -315,7 +340,7 @@ public class RestUtil {
      * 获取JSON请求头
      */
     public static HttpHeaders getHeaderApplicationJson() {
-        return getHeader(MediaType.APPLICATION_JSON_UTF8_VALUE);
+        return getHeader(MediaType.APPLICATION_JSON_VALUE + ";charset=UTF-8");
     }
 
     /**

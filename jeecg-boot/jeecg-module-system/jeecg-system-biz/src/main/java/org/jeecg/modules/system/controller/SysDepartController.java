@@ -21,7 +21,6 @@ import org.jeecg.common.util.YouBianCodeUtil;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.config.mybatis.MybatisPlusSaasConfig;
 import org.jeecg.config.security.utils.ContextSecureUtil;
-import org.jeecg.modules.jmreport.common.annotation.RequiresRoles;
 import org.jeecg.modules.system.entity.SysDepart;
 import org.jeecg.modules.system.entity.SysUser;
 import org.jeecg.modules.system.excelstyle.ExcelExportSysUserStyle;
@@ -776,8 +775,7 @@ public class SysDepartController {
      * @return
      */
     @PutMapping("/updateChangeDepart")
-    @PreAuthorize("@jps.requiresPermissions('system:depart:updateChange')")
-    @RequiresRoles({"admin"})
+    @PreAuthorize("@jps.requiresRoles('admin') and @jps.requiresPermissions('system:depart:updateChange')")
     public Result<String> updateChangeDepart(@RequestBody SysChangeDepartVo changeDepartVo) {
         sysDepartService.updateChangeDepart(changeDepartVo);
     	return Result.ok("调整部门位置成功！");

@@ -15,7 +15,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.core.*;
-import org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames;
 import org.springframework.security.oauth2.server.authorization.OAuth2Authorization;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
@@ -71,7 +70,7 @@ public class SelfAuthenticationProvider implements AuthenticationProvider {
         // 授权类型
         AuthorizationGrantType authorizationGrantType = passwordGrantAuthenticationToken.getGrantType();
         // 用户名
-        String username = (String) additionalParameter.get(OAuth2ParameterNames.USERNAME);
+        String username = (String) additionalParameter.get("username");
         //请求参数权限范围
         String requestScopesStr = "*";
         //请求参数权限范围专场集合

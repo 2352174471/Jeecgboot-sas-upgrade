@@ -2,16 +2,22 @@ package org.jeecg.config;
 
 import java.io.IOException;
 
-import com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure;
-import com.alibaba.druid.spring.boot3.autoconfigure.properties.DruidStatProperties;
+import com.alibaba.druid.spring.boot4.autoconfigure.DruidDataSourceAutoConfigure;
+import com.alibaba.druid.spring.boot4.autoconfigure.properties.DruidStatProperties;
+import com.alibaba.druid.spring.boot4.autoconfigure.stat.DruidFilterConfiguration;
+import com.alibaba.druid.spring.boot4.autoconfigure.stat.DruidSpringAopConfiguration;
+import com.alibaba.druid.spring.boot4.autoconfigure.stat.DruidStatViewServletConfiguration;
+import com.alibaba.druid.spring.boot4.autoconfigure.stat.DruidWebStatFilterConfiguration;
 import jakarta.servlet.*;
 
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 
 import com.alibaba.druid.util.Utils;
 
@@ -21,6 +27,9 @@ import com.alibaba.druid.util.Utils;
  */
 @Configuration
 @AutoConfigureAfter(DruidDataSourceAutoConfigure.class)
+@EnableConfigurationProperties(DruidStatProperties.class)
+@Import({DruidSpringAopConfiguration.class, DruidStatViewServletConfiguration.class,
+        DruidWebStatFilterConfiguration.class, DruidFilterConfiguration.class})
 public class DruidConfig {
 
     /**

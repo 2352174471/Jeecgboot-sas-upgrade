@@ -37,13 +37,16 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
 import org.springframework.security.oauth2.server.authorization.client.JdbcRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configurers.OAuth2AuthorizationServerConfigurer;
+import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
+import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.authorization.token.*;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
+import org.springframework.util.AntPathMatcher;
+import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.util.CollectionUtils;
@@ -69,6 +72,34 @@ import java.util.stream.Collectors;
 @Slf4j
 public class SecurityConfig {
 
+    private static final AntPathMatcher ANT_PATH_MATCHER = new AntPathMatcher();
+
+    // Preserve the existing Ant patterns, including wildcards in the middle of a path.
+    private static RequestMatcher antRequestMatcher(String pattern) {
+        Assert.hasText(pattern, "Request path pattern must not be empty");
+        if ("/**".equals(pattern) || "**".equals(pattern)) {
+            return request -> true;
+        }
+        if (pattern.endsWith("/**") && pattern.indexOf('*') == pattern.length() - 2
+                && pattern.indexOf('?') < 0 && pattern.indexOf('{') < 0 && pattern.indexOf('}') < 0) {
+            String prefix = pattern.substring(0, pattern.length() - 3);
+            return request -> {
+                String path = requestPath(request);
+                return prefix.equals(path) || path != null && path.startsWith(prefix + "/");
+            };
+        }
+        return request -> ANT_PATH_MATCHER.match(pattern, requestPath(request));
+    }
+
+    private static String requestPath(jakarta.servlet.http.HttpServletRequest request) {
+        String servletPath = request.getServletPath();
+        String pathInfo = request.getPathInfo();
+        if (pathInfo == null) {
+            return servletPath;
+        }
+        return StringUtils.hasLength(servletPath) ? servletPath + pathInfo : pathInfo;
+    }
+
     private JdbcTemplate jdbcTemplate;
     private OAuth2AuthorizationService authorizationService;
     private JeecgAuthenticationConvert jeecgAuthenticationConvert;
@@ -78,7 +109,7 @@ public class SecurityConfig {
     public SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http)
             throws Exception {
         // 使用新的配置方式替代弃用的applyDefaultSecurity
-        http.securityMatcher(new AntPathRequestMatcher("/oauth2/**"))
+        http.securityMatcher(antRequestMatcher("/oauth2/**"))
                 .authorizeHttpRequests(authorize ->
                         authorize.anyRequest().authenticated()
                 )
@@ -129,84 +160,65 @@ public class SecurityConfig {
         http
                 //设置所有请求都需要认证，未认证的请求都被重定向到login页面进行登录
                 .authorizeHttpRequests((authorize) -> authorize
-                        .requestMatchers(InMemoryIgnoreAuth.get().stream().map(AntPathRequestMatcher::antMatcher).toList().toArray(new AntPathRequestMatcher[0])).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/cas/client/validateLogin")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/randomImage/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/checkCaptcha")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/login")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/mLogin")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/logout")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/thirdLogin/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/getEncryptedString")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/sms")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/phoneLogin")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/user/checkOnlyUser")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/user/register")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/user/phoneVerification")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/user/passwordChange")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/auth/2step-code")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/common/static/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/common/pdf/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/generic/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/getLoginQrcode/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/getQrcodeToken/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/checkAuth")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/doc.html")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**/*.js")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**/*.css")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**/*.html")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**/*.svg")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**/*.pdf")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**/*.jpg")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**/*.png")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**/*.gif")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**/*.ico")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**/*.ttf")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**/*.woff")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**/*.woff2")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/druid/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/swagger-ui.html")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/swagger**/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/webjars/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/v3/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/WW_verify*")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/annountCement/show/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/api/getUserInfo")).permitAll()
+                        .requestMatchers(InMemoryIgnoreAuth.get().stream().map(SecurityConfig::antRequestMatcher).toArray(RequestMatcher[]::new)).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/cas/client/validateLogin")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/randomImage/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/checkCaptcha")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/login")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/mLogin")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/logout")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/thirdLogin/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/getEncryptedString")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/sms")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/phoneLogin")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/user/checkOnlyUser")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/user/register")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/user/phoneVerification")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/user/passwordChange")).permitAll()
+                        .requestMatchers(antRequestMatcher("/auth/2step-code")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/common/static/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/common/pdf/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/generic/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/getLoginQrcode/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/getQrcodeToken/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/checkAuth")).permitAll()
+                        .requestMatchers(antRequestMatcher("/")).permitAll()
+                        .requestMatchers(antRequestMatcher("/doc.html")).permitAll()
+                        .requestMatchers(antRequestMatcher("/**/*.js")).permitAll()
+                        .requestMatchers(antRequestMatcher("/**/*.css")).permitAll()
+                        .requestMatchers(antRequestMatcher("/**/*.html")).permitAll()
+                        .requestMatchers(antRequestMatcher("/**/*.svg")).permitAll()
+                        .requestMatchers(antRequestMatcher("/**/*.pdf")).permitAll()
+                        .requestMatchers(antRequestMatcher("/**/*.jpg")).permitAll()
+                        .requestMatchers(antRequestMatcher("/**/*.png")).permitAll()
+                        .requestMatchers(antRequestMatcher("/**/*.gif")).permitAll()
+                        .requestMatchers(antRequestMatcher("/**/*.ico")).permitAll()
+                        .requestMatchers(antRequestMatcher("/**/*.ttf")).permitAll()
+                        .requestMatchers(antRequestMatcher("/**/*.woff")).permitAll()
+                        .requestMatchers(antRequestMatcher("/**/*.woff2")).permitAll()
+                        .requestMatchers(antRequestMatcher("/druid/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/swagger-ui.html")).permitAll()
+                        .requestMatchers(antRequestMatcher("/swagger**/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/webjars/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/v3/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/WW_verify*")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/annountCement/show/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/api/getUserInfo")).permitAll()
 
-                        //积木报表排除
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/jmreport/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**/*.js.map")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/**/*.css.map")).permitAll()
-                        //积木BI大屏和仪表盘排除
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/drag/view")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/drag/onlDragDatasetHead/getLoginUser")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/drag/page/queryById")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/drag/page/addVisitsNumber")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/drag/page/queryTemplateList")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/drag/share/view/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/drag/onlDragDatasetHead/getAllChartData")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/drag/onlDragDatasetHead/getTotalData")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/drag/mock/json/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/jimubi/view")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/jimubi/share/view/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/drag/onlDragDatasetHead/getMapDataByCode")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/drag/onlDragDatasetHead/getTotalDataByCompId")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/drag/onlDragDatasetHead/queryAllById")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/drag/onlDragDatasetHead/getDictByCodes")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/dragChannelSocket/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/**/*.js.map")).permitAll()
+                        .requestMatchers(antRequestMatcher("/**/*.css.map")).permitAll()
                         //大屏模板例子
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/test/bigScreen/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/bigscreen/template1/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/bigscreen/template1/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/websocket/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/newsWebsocket/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/vxeSocket/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/test/seata/**")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/error")).permitAll()
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/openapi/call/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/test/bigScreen/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/bigscreen/template1/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/bigscreen/template1/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/websocket/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/newsWebsocket/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/vxeSocket/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/test/seata/**")).permitAll()
+                        .requestMatchers(antRequestMatcher("/error")).permitAll()
+                        .requestMatchers(antRequestMatcher("/openapi/call/**")).permitAll()
                         // APP版本信息
-                        .requestMatchers(AntPathRequestMatcher.antMatcher("/sys/version/app3version")).permitAll()
+                        .requestMatchers(antRequestMatcher("/sys/version/app3version")).permitAll()
                         .anyRequest().authenticated()
                 )
                 .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))

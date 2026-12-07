@@ -6,6 +6,9 @@ knife4j:
     enabled: true
 
 spring:
+  http:
+    codecs:
+      preferred-json-mapper: jackson2
   application:
     name: jeecg-gateway
   main:

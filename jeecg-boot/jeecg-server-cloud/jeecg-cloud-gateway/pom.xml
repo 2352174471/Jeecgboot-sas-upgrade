@@ -11,6 +11,10 @@
     <artifactId>jeecg-cloud-gateway</artifactId>
 
     <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-jackson2</artifactId>
+        </dependency>
         <!-- jeecg 微服务基础依赖-->
         <dependency>
             <groupId>org.jeecgframework.boot3</groupId>

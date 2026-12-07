@@ -81,9 +81,9 @@ public class AppGrantAuthenticationProvider implements AuthenticationProvider {
         // 授权类型
         AuthorizationGrantType authorizationGrantType = appGrantAuthenticationToken.getGrantType();
         // 用户名
-        String username = (String) additionalParameter.get(OAuth2ParameterNames.USERNAME);
+        String username = (String) additionalParameter.get("username");
         // 密码
-        String password = (String) additionalParameter.get(OAuth2ParameterNames.PASSWORD);
+        String password = (String) additionalParameter.get("password");
         //请求参数权限范围
         String requestScopesStr = (String)additionalParameter.getOrDefault(OAuth2ParameterNames.SCOPE, "*");
         //请求参数权限范围专场集合

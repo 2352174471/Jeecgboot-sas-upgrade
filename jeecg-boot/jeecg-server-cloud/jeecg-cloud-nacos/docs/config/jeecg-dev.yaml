@@ -52,7 +52,7 @@ spring:
         retry:
           enabled: true
 minidao:
-  base-package: org.jeecg.modules.jmreport.*,org.jeecg.modules.drag.*
+  base-package: org.jeecg.modules.system
 jeecg:
   signatureSecret: dd05f1c54d63749eda95f9fa6d49v442a
   signUrls: /sys/dict/getDictItems/*,/sys/dict/loadDict/*,/sys/dict/loadDictOrderByValue/*,/sys/dict/loadDictItem/*,/sys/dict/loadTreeData,/sys/api/queryTableDictItemsByCode,/sys/api/queryFilterTableDictInfo,/sys/api/queryTableDictByKeys,/sys/api/translateDictFromTable,/sys/api/translateDictFromTableByKeys
@@ -79,10 +79,6 @@ jeecg:
     minio_name: ??
     minio_pass: ??
     bucketName: otatest
-  jmreport:
-    mode: dev
-    is_verify_token: false
-    verify_methods: remove,delete,save,add,update
   wps:
     domain: https://wwo.wps.cn/office/
     appid: ??

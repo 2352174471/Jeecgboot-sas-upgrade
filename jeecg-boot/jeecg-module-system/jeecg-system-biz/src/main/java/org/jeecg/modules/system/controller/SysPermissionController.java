@@ -308,6 +308,8 @@ public class SysPermissionController {
 			JSONObject json = new JSONObject();
 			JSONArray menujsonArray = new JSONArray();
 			this.getPermissionJsonArray(menujsonArray, metaList, null);
+			menujsonArray.removeIf(item -> item instanceof JSONObject menu
+					&& "/dataVisual".equals(menu.getString("path")) && !menu.containsKey(CHILDREN));
 			//一级菜单下的子菜单全部是隐藏路由，则一级菜单不显示
 			this.handleFirstLevelMenuHidden(menujsonArray);
 
@@ -708,6 +710,14 @@ public class SysPermissionController {
 			}
 		}
 	}
+
+	private boolean isRemovedReportMenu(String url) {
+		return url != null && ("/jmreport".equals(url) || url.startsWith("/jmreport/")
+				|| "/jimubi".equals(url) || url.startsWith("/jimubi/")
+				|| "/report/drag".equals(url) || "/drag".equals(url) || url.startsWith("/drag/")
+				|| "/test/jmbigscreen2".equals(url));
+	}
+
 	/**
 	  *  获取菜单JSON数组
 	 * @param jsonArray
@@ -716,7 +726,7 @@ public class SysPermissionController {
 	 */
 	private void getPermissionJsonArray(JSONArray jsonArray, List<SysPermission> metaList, JSONObject parentJson) {
 		for (SysPermission permission : metaList) {
-			if (permission.getMenuType() == null) {
+			if (permission.getMenuType() == null || isRemovedReportMenu(permission.getUrl())) {
 				continue;
 			}
 			String tempPid = permission.getParentId();

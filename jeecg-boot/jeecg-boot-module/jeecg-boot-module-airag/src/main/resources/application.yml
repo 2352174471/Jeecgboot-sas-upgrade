@@ -1,7 +1,7 @@
 server:
   port: 7008
 spring:
-  jackson:
+  jackson2:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: GMT+8
   autoconfigure:

@@ -36,14 +36,14 @@ public class PasswordGrantAuthenticationConvert implements AuthenticationConvert
         MultiValueMap<String, String> parameters = getParameters(request);
 
         // username (REQUIRED)
-        String username = parameters.getFirst(OAuth2ParameterNames.USERNAME);
+        String username = parameters.getFirst("username");
         if (!StringUtils.hasText(username) ||
-                parameters.get(OAuth2ParameterNames.USERNAME).size() != 1) {
+                parameters.get("username").size() != 1) {
             throw new OAuth2AuthenticationException("无效请求，用户名不能为空！");
         }
-        String password = parameters.getFirst(OAuth2ParameterNames.PASSWORD);
+        String password = parameters.getFirst("password");
         if (!StringUtils.hasText(password) ||
-                parameters.get(OAuth2ParameterNames.PASSWORD).size() != 1) {
+                parameters.get("password").size() != 1) {
             throw new OAuth2AuthenticationException("无效请求，密码不能为空！");
         }
 

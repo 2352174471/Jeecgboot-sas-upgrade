@@ -168,7 +168,7 @@ public class OpenApiController extends JeecgController<OpenApi, OpenApiService> 
         httpHeaders.put("Content-Type",Lists.newArrayList("application/json"));
         HttpEntity<String> httpEntity = new HttpEntity<>(json, httpHeaders);
         url = RestUtil.getBaseUrl() +  url;
-        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(url);
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(url);
         if (HttpMethod.GET.matches(method)
                 || HttpMethod.DELETE.matches(method)
                 || HttpMethod.OPTIONS.matches(method)

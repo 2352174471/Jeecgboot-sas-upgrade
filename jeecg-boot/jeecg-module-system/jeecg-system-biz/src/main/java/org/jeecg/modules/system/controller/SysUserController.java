@@ -27,7 +27,6 @@ import org.jeecg.config.JeecgBaseConfig;
 import org.jeecg.config.mybatis.MybatisPlusSaasConfig;
 import org.jeecg.config.security.utils.ContextSecureUtil;
 import org.jeecg.modules.base.service.BaseCommonService;
-import org.jeecg.modules.jmreport.common.annotation.RequiresRoles;
 import org.jeecg.modules.system.entity.*;
 import org.jeecg.modules.system.excelstyle.ExcelExportSysUserStyle;
 import org.jeecg.modules.system.model.DepartIdModel;
@@ -326,8 +325,7 @@ public class SysUserController {
      * @param usernames
      * @return
      */
-    @RequiresRoles({"admin"})
-    @PreAuthorize("@jps.requiresPermissions('system:user:resetPassword')")
+    @PreAuthorize("@jps.requiresRoles('admin') and @jps.requiresPermissions('system:user:resetPassword')")
 	@RequestMapping(value = "/resetPassword", method = RequestMethod.PUT)
 	public Result<SysUser> resetPassword(@RequestParam(name = "usernames") String usernames) {
 		Result<SysUser> result = new Result<SysUser>();
