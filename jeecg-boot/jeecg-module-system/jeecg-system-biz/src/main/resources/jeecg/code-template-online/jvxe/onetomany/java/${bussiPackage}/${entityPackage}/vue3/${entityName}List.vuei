@@ -99,7 +99,7 @@
   import {useModal} from '/@/components/Modal';
   import ${entityName}Modal from './components/${entityName}Modal.vue'
   import {columns, searchFormSchema, superQuerySchema} from './${entityName}.data';
-  import {list, deleteOne, batchDelete, getImportUrl,getExportUrl} from './${entityName}.api';
+import {page, deleteOne, batchDelete, getImportUrl,getExportUrl} from './${entityName}.api';
   import {downloadFile} from '/@/utils/common/renderUtils';
   import { useUserStore } from '/@/store/modules/user';
   import { useMessage } from '/@/hooks/web/useMessage';

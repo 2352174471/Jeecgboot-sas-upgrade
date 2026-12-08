@@ -116,7 +116,7 @@
   import ${sub.entityName}List from './${sub.entityName}List.vue'
 </#list>
   import {columns, searchFormSchema, superQuerySchema} from './${entityName}.data';
-  import {list, deleteOne, batchDelete, getImportUrl,getExportUrl} from './${entityName}.api';
+import {page, deleteOne, batchDelete, getImportUrl,getExportUrl} from './${entityName}.api';
   import {downloadFile} from '/@/utils/common/renderUtils';
  <#if list_need_pca>
   import { getAreaTextByCode } from '/@/components/Form/src/utils/Area';
