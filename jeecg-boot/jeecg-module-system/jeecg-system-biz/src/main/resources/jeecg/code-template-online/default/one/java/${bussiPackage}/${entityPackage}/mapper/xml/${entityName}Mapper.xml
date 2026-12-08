@@ -2,4 +2,19 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="${bussiPackage}.${entityPackage}.mapper.${entityName}Mapper">
 
+    <resultMap id="BaseResultMap" type="${bussiPackage}.${entityPackage}.entity.${entityName}">
+        <#list originalColumns as po>
+            <#if po.fieldName == primaryKeyField>
+        <id column="${(po.fieldDbName)!po.fieldName?replace("([A-Z]+)([A-Z][a-z])","$1_$2","r")?replace("([a-z0-9])([A-Z])","$1_$2","r")?lower_case}" property="${po.fieldName}"/>
+            </#if>
+        </#list>
+        <#list originalColumns as po>
+            <#if po.fieldName != primaryKeyField>
+        <result column="${(po.fieldDbName)!po.fieldName?replace("([A-Z]+)([A-Z][a-z])","$1_$2","r")?replace("([a-z0-9])([A-Z])","$1_$2","r")?lower_case}" property="${po.fieldName}"/>
+            </#if>
+        </#list>
+        <!-- <association property="" javaType=""></association> -->
+        <!-- <collection property="" ofType=""></collection> -->
+    </resultMap>
+
 </mapper>
