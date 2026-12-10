@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.base.mapper.BizIotDeviceMapper">
+
+    <resultMap id="BaseResultMap" type="org.jeecg.base.entity.BizIotDevice">
+        <id column="id" property="id"/>
+        <result column="device_id" property="deviceId"/>
+        <result column="device_mac" property="deviceMac"/>
+        <result column="device_name" property="deviceName"/>
+        <result column="device_type" property="deviceType"/>
+        <result column="location" property="location"/>
+        <result column="last_seen_time" property="lastSeenTime"/>
+        <result column="enabled" property="enabled"/>
+        <result column="remark" property="remark"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="tenant_id" property="tenantId"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="sys_org_code" property="sysOrgCode"/>
+    </resultMap>
+
+    <!-- Add association or collection mappings here when the result type declares the related properties. -->
+    
+
+</mapper>
