@@ -63,6 +63,10 @@ public class BizIotDevice implements Serializable {
     @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
     @Schema(description = "最近通信时间")
     private java.util.Date lastSeenTime;
+    
+    @Excel(name = "设备状态", width = 20)
+    @Schema(description = "设备状态 0,离线,1在线")
+    private Short deviceState;
 	/**是否启用*/
 	@Excel(name = "是否启用", width = 15)
     @Schema(description = "是否启用")

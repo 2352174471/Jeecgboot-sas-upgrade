@@ -133,7 +133,7 @@ public class ${entityName}Controller {
 	@AutoLog(value = "${tableVo.ftlDescription}-编辑")
 	@Operation(summary="${tableVo.ftlDescription}-编辑")
 	@PreAuthorize("@jps.requiresPermissions('${entityPackage}:${tableName}:edit')")
-	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
+	@PostMapping(value = "/edit")
 	public Result<String> edit(@RequestBody ${entityName}Page ${entityName?uncap_first}Page) {
 		${entityName} ${entityName?uncap_first} = new ${entityName}();
 		BeanUtils.copyProperties(${entityName?uncap_first}Page, ${entityName?uncap_first});
@@ -216,7 +216,7 @@ public class ${entityName}Controller {
     * @param ${entityName?uncap_first}
     */
     @PreAuthorize("@jps.requiresPermissions('${entityPackage}:${tableName}:exportXls')")
-    @RequestMapping(value = "/exportXls")
+    @GetMapping(value = "/exportXls")
     public ModelAndView exportXls(HttpServletRequest request, ${entityName} ${entityName?uncap_first}) {
       // Step.1 组装查询条件查询数据
       QueryWrapper<${entityName}> queryWrapper = QueryGenerator.initQueryWrapper(${entityName?uncap_first}, request.getParameterMap());
@@ -260,7 +260,7 @@ public class ${entityName}Controller {
     * @return
     */
     @PreAuthorize("@jps.requiresPermissions('${entityPackage}:${tableName}:importExcel')")
-    @RequestMapping(value = "/importExcel", method = RequestMethod.POST)
+    @PostMapping(value = "/importExcel")
     public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
       MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
       Map<String, MultipartFile> fileMap = multipartRequest.getFileMap();

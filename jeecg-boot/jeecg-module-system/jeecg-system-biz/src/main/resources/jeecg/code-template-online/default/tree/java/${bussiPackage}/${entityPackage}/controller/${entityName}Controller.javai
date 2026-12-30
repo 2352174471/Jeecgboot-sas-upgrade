@@ -132,7 +132,7 @@ public class ${entityName}Controller extends JeecgController<${entityName}, I${e
 	  * @param pid
 	  * @return
 	  */
-	 @RequestMapping(value = "/loadTreeChildren", method = RequestMethod.GET)
+	 @GetMapping(value = "/loadTreeChildren")
 	 public Result<List<SelectTreeModel>> loadTreeChildren(@RequestParam(name = "pid") String pid) {
 		 Result<List<SelectTreeModel>> result = new Result<>();
 		 try {
@@ -154,7 +154,7 @@ public class ${entityName}Controller extends JeecgController<${entityName}, I${e
 	  * @param pcode
 	  * @return
 	  */
-	 @RequestMapping(value = "/loadTreeRoot", method = RequestMethod.GET)
+	 @GetMapping(value = "/loadTreeRoot")
 	 public Result<List<SelectTreeModel>> loadTreeRoot(@RequestParam(name = "async") Boolean async, @RequestParam(name = "pcode") String pcode) {
 		 Result<List<SelectTreeModel>> result = new Result<>();
 		 try {
@@ -269,7 +269,7 @@ public class ${entityName}Controller extends JeecgController<${entityName}, I${e
 	@AutoLog(value = "${tableVo.ftlDescription}-编辑")
 	@Operation(summary="${tableVo.ftlDescription}-编辑")
     @PreAuthorize("@jps.requiresPermissions('${entityPackage}:${tableName}:edit')")
-	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
+	@PostMapping(value = "/edit")
 	public Result<String> edit(@RequestBody ${entityName} ${entityName?uncap_first}) {
 <#if enhanceJavaList?size gt 0>
   <#list enhanceJavaList as enhanceJava>
@@ -345,7 +345,7 @@ public class ${entityName}Controller extends JeecgController<${entityName}, I${e
     * @param ${entityName?uncap_first}
     */
     @PreAuthorize("@jps.requiresPermissions('${entityPackage}:${tableName}:exportXls')")
-    @RequestMapping(value = "/exportXls")
+    @GetMapping(value = "/exportXls")
     public ModelAndView exportXls(HttpServletRequest request, ${entityName} ${entityName?uncap_first}) {
 <#if enhanceJavaList?size gt 0>
  <#list enhanceJavaList as enhanceJava>
@@ -366,7 +366,7 @@ public class ${entityName}Controller extends JeecgController<${entityName}, I${e
     * @return
     */
     @PreAuthorize("@jps.requiresPermissions('${entityPackage}:${tableName}:importExcel')")
-    @RequestMapping(value = "/importExcel", method = RequestMethod.POST)
+    @PostMapping(value = "/importExcel")
     public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
 <#if enhanceJavaList?size gt 0>
  <#list enhanceJavaList as enhanceJava>

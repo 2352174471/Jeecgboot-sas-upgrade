@@ -191,7 +191,7 @@ public class ${entityName}Controller {
 	@AutoLog(value = "${tableVo.ftlDescription}-编辑")
 	@Operation(summary="${tableVo.ftlDescription}-编辑")
     @PreAuthorize("@jps.requiresPermissions('${entityPackage}:${tableName}:edit')")
-	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
+	@PostMapping(value = "/edit")
 	public Result<String> edit(@RequestBody ${entityName}Page ${entityName?uncap_first}Page) {
     <#if enhanceJavaList?size gt 0>
       <#list enhanceJavaList as enhanceJava>
@@ -290,7 +290,7 @@ public class ${entityName}Controller {
     * @param ${entityName?uncap_first}
     */
     @PreAuthorize("@jps.requiresPermissions('${entityPackage}:${tableName}:exportXls')")
-    @RequestMapping(value = "/exportXls")
+    @GetMapping(value = "/exportXls")
     public ModelAndView exportXls(HttpServletRequest request, ${entityName} ${entityName?uncap_first}) {
       <#if enhanceJavaList?size gt 0>
        <#list enhanceJavaList as enhanceJava>
@@ -343,7 +343,7 @@ public class ${entityName}Controller {
     * @return
     */
     @PreAuthorize("@jps.requiresPermissions('${entityPackage}:${tableName}:importExcel')")
-    @RequestMapping(value = "/importExcel", method = RequestMethod.POST)
+    @PostMapping(value = "/importExcel")
     public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
   <#if enhanceJavaList?size gt 0>
       <#list enhanceJavaList as enhanceJava>

@@ -172,7 +172,7 @@ public class ${entityName}Controller extends JeecgController<${entityName}, I${e
     @AutoLog(value = "${tableVo.ftlDescription}-编辑")
     @Operation(summary="${tableVo.ftlDescription}-编辑")
     @PreAuthorize("@jps.requiresPermissions('${entityPackage}:${tableName}:edit')")
-    @RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
+	@PostMapping(value = "/edit")
     public Result<String> edit(@RequestBody ${entityName} ${entityName?uncap_first}) {
 <#if enhanceJavaList?size gt 0>
   <#list enhanceJavaList as enhanceJava>
@@ -227,7 +227,7 @@ public class ${entityName}Controller extends JeecgController<${entityName}, I${e
      * @return
      */
     @PreAuthorize("@jps.requiresPermissions('${entityPackage}:${tableName}:exportXls')")
-    @RequestMapping(value = "/exportXls")
+    @GetMapping(value = "/exportXls")
     public ModelAndView exportXls(HttpServletRequest request, ${entityName} ${entityName?uncap_first}) {
  <#if enhanceJavaList?size gt 0>
   <#list enhanceJavaList as enhanceJava>
@@ -245,7 +245,7 @@ public class ${entityName}Controller extends JeecgController<${entityName}, I${e
      * @return
      */
     @PreAuthorize("@jps.requiresPermissions('${entityPackage}:${tableName}:importExcel')")
-    @RequestMapping(value = "/importExcel", method = RequestMethod.POST)
+    @PostMapping(value = "/importExcel")
     public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
        <#if enhanceJavaList?size gt 0>
         <#list enhanceJavaList as enhanceJava>
@@ -299,7 +299,7 @@ public class ${entityName}Controller extends JeecgController<${entityName}, I${e
 	 */
 	@AutoLog(value = "${sub.ftlDescription}-编辑")
 	@Operation(summary="${sub.ftlDescription}-编辑")
-	@RequestMapping(value = "/edit${sub.entityName}", method = {RequestMethod.PUT,RequestMethod.POST})
+	@PostMapping(value = "/edit${sub.entityName}")
 	public Result<String> edit${sub.entityName}(@RequestBody ${sub.entityName} ${sub.entityName?uncap_first}) {
 		${sub.entityName?uncap_first}Service.updateById(${sub.entityName?uncap_first});
 		return Result.OK("编辑成功!");
@@ -335,7 +335,7 @@ public class ${entityName}Controller extends JeecgController<${entityName}, I${e
      * 导出
      * @return
      */
-    @RequestMapping(value = "/export${sub.entityName}")
+    @GetMapping(value = "/export${sub.entityName}")
     public ModelAndView export${sub.entityName}(HttpServletRequest request, ${sub.entityName} ${sub.entityName?uncap_first}) {
 		 // Step.1 组装查询条件
 		 QueryWrapper<${sub.entityName}> queryWrapper = QueryGenerator.initQueryWrapper(${sub.entityName?uncap_first}, request.getParameterMap());
@@ -368,7 +368,7 @@ public class ${entityName}Controller extends JeecgController<${entityName}, I${e
      * 导入
      * @return
      */
-    @RequestMapping(value = "/import${sub.entityName}/{mainId}")
+    @PostMapping(value = "/import${sub.entityName}/{mainId}")
     public Result<?> import${sub.entityName}(HttpServletRequest request, HttpServletResponse response, @PathVariable("mainId") String mainId) {
 		 MultipartHttpServletRequest multipartRequest = (MultipartHttpServletRequest) request;
 		 Map<String, MultipartFile> fileMap = multipartRequest.getFileMap();
