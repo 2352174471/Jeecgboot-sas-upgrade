@@ -9,7 +9,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 /**
  * @Description: 设备信息表
  * @Author: jeecg-boot
- * @Date:   2026-12-08
+ * @Date:   2026-12-30
  * @Version: V1.0
  */
 public interface BizIotDeviceMapper extends BaseMapper<BizIotDevice> {

@@ -7,7 +7,9 @@
         <result column="device_id" property="deviceId"/>
         <result column="device_mac" property="deviceMac"/>
         <result column="device_name" property="deviceName"/>
+        <result column="device_protocol" property="deviceProtocol"/>
         <result column="device_type" property="deviceType"/>
+        <result column="local_ip" property="localIp"/>
         <result column="location" property="location"/>
         <result column="last_seen_time" property="lastSeenTime"/>
         <result column="enabled" property="enabled"/>
@@ -19,9 +21,8 @@
         <result column="tenant_id" property="tenantId"/>
         <result column="del_flag" property="delFlag"/>
         <result column="sys_org_code" property="sysOrgCode"/>
+        <!-- <association property="" javaType=""></association> -->
+        <!-- <collection property="" ofType=""></collection> -->
     </resultMap>
-
-    <!-- Add association or collection mappings here when the result type declares the related properties. -->
-    
 
 </mapper>

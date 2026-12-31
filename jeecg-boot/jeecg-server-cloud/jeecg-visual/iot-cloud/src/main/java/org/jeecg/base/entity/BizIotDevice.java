@@ -22,7 +22,7 @@ import lombok.experimental.Accessors;
 /**
  * @Description: 设备信息表
  * @Author: jeecg-boot
- * @Date:   2026-12-08
+ * @Date:   2026-12-30
  * @Version: V1.0
  */
 @Data
@@ -49,10 +49,18 @@ public class BizIotDevice implements Serializable {
 	@Excel(name = "设备名字", width = 15)
     @Schema(description = "设备名字")
     private java.lang.String deviceName;
+	/**设备协议*/
+	@Excel(name = "设备协议", width = 15)
+    @Schema(description = "设备协议")
+    private java.lang.String deviceProtocol;
 	/**设备类型*/
 	@Excel(name = "设备类型", width = 15)
     @Schema(description = "设备类型")
     private java.lang.String deviceType;
+	/**ip地址*/
+	@Excel(name = "ip地址", width = 15)
+    @Schema(description = "ip地址")
+    private java.lang.String localIp;
 	/**安装点位*/
 	@Excel(name = "安装点位", width = 15)
     @Schema(description = "安装点位")
@@ -63,10 +71,6 @@ public class BizIotDevice implements Serializable {
     @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
     @Schema(description = "最近通信时间")
     private java.util.Date lastSeenTime;
-    
-    @Excel(name = "设备状态", width = 20)
-    @Schema(description = "设备状态 0,离线,1在线")
-    private Short deviceState;
 	/**是否启用*/
 	@Excel(name = "是否启用", width = 15)
     @Schema(description = "是否启用")
